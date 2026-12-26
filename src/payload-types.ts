@@ -300,6 +300,19 @@ export interface Consultation {
   service: string;
   request: string;
   isActive?: boolean | null;
+  /**
+   * Заполняется автоматически при наличии UTM-меток или внешнего реферера
+   */
+  utm?: {
+    utm_source?: string | null;
+    utm_medium?: string | null;
+    utm_campaign?: string | null;
+    utm_content?: string | null;
+    utm_term?: string | null;
+    yclid?: string | null;
+    landingPage?: string | null;
+    referrer?: string | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -598,6 +611,18 @@ export interface ConsultationsSelect<T extends boolean = true> {
   service?: T;
   request?: T;
   isActive?: T;
+  utm?:
+    | T
+    | {
+        utm_source?: T;
+        utm_medium?: T;
+        utm_campaign?: T;
+        utm_content?: T;
+        utm_term?: T;
+        yclid?: T;
+        landingPage?: T;
+        referrer?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }

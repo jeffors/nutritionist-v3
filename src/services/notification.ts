@@ -48,6 +48,7 @@ async function sendConsultationEmail({
         messenger: consultation.messenger,
         service: consultation.service,
         request: consultation.request,
+        utm: consultation.utm,
       }),
     )
 

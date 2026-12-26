@@ -25,9 +25,9 @@ export function CookieBanner() {
     <div className="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-4xl animate-fade-in-up">
       <div className="flex flex-col items-center justify-between gap-4 rounded-4xl border border-slate-200 bg-white/95 p-4 shadow-xl backdrop-blur-sm sm:flex-row sm:p-6">
         <p className="text-sm leading-relaxed text-black">
-          Мы используем файлы cookie и сервис Yandex SmartCaptcha для обеспечения безопасности,
-          корректной работы и защиты форм сайта. Продолжая использовать сайт, вы соглашаетесь с
-          нашей{' '}
+          Мы используем файлы cookie, а также сервисы Яндекс Метрика и Yandex SmartCaptcha для
+          анализа посещаемости, обеспечения безопасности, корректной работы и защиты форм сайта.
+          Продолжая использовать сайт, вы соглашаетесь с нашей{' '}
           <Link
             href="/privacy"
             className="text-green-600 underline transition-colors hover:text-green-500"

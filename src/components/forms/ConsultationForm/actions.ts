@@ -3,6 +3,7 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { FormData } from './ConsultationForm'
+import { sanitizeUtmData, type UtmData } from '@/lib/analytics/utm'
 
 async function validateCaptcha(token: string): Promise<Boolean> {
   const secret = process.env.SMARTCAPTCHA_SERVER_KEY
@@ -31,7 +32,7 @@ async function validateCaptcha(token: string): Promise<Boolean> {
   }
 }
 
-export async function submitConsultation(data: FormData) {
+export async function submitConsultation(data: FormData, utm?: UtmData) {
   try {
     if (process.env.NODE_ENV !== 'development') {
       const isCaptchaValid = await validateCaptcha(data.captchaToken)
@@ -41,6 +42,7 @@ export async function submitConsultation(data: FormData) {
     }
 
     const payload = await getPayload({ config })
+    const sanitizedUtm = sanitizeUtmData(utm)
 
     const service = await payload.findByID({
       collection: 'services',
@@ -57,6 +59,7 @@ export async function submitConsultation(data: FormData) {
         service: `Консультация "${service.title}"`,
         request: data.request,
         isActive: false,
+        ...(sanitizedUtm ? { utm: sanitizedUtm } : {}),
       },
     })
 

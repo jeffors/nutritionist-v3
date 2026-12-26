@@ -21,8 +21,10 @@ import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { submitConsultation } from './actions'
 import { SmartCaptcha } from '@yandex/smart-captcha'
-import { redirect, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import { Service } from 'src/payload-types'
+import { reachGoal } from '@/lib/analytics/metrika'
+import { getStoredUtm } from '@/lib/analytics/utm'
 
 const formSchema = z.object({
   name: z.string().min(2, 'Имя должно содержать не менее 2 символов'),
@@ -85,9 +87,16 @@ export default function ConsultationForm({ serviceName, compact, services }: For
   }, [activeService, setValue])
 
   const onSubmit = async (data: FormData) => {
-    const result = await submitConsultation(data)
+    const utm = getStoredUtm()
+    const result = await submitConsultation(data, utm ?? undefined)
 
     if (result.success) {
+      const selectedService = services?.find((s) => s.id.toString() === data.service)
+      reachGoal('consultation_submit', {
+        ...(selectedService?.title ? { service: selectedService.title } : {}),
+        ...(utm?.utm_source ? { utm_source: utm.utm_source } : {}),
+        ...(utm?.utm_campaign ? { utm_campaign: utm.utm_campaign } : {}),
+      })
       setSubmitted(true)
       setError(null)
     } else {
@@ -125,7 +134,13 @@ export default function ConsultationForm({ serviceName, compact, services }: For
       >
         <Field>
           <FieldLabel htmlFor="input-name">Имя</FieldLabel>
-          <Input id="input-name" type="text" placeholder="Ваше имя" {...register('name')}></Input>
+          <Input
+            id="input-name"
+            type="text"
+            placeholder="Ваше имя"
+            className="ym-hide-content"
+            {...register('name')}
+          ></Input>
           <FieldError errors={[errors.name]} />
         </Field>
         <Field>
@@ -134,6 +149,7 @@ export default function ConsultationForm({ serviceName, compact, services }: For
             id="input-phone"
             type="tel"
             placeholder="+7 (___) ___-__-__"
+            className="ym-hide-content"
             {...register('phone')}
           ></Input>
           <FieldError errors={[errors.phone]} />
@@ -144,6 +160,7 @@ export default function ConsultationForm({ serviceName, compact, services }: For
             id="input-email"
             type="email"
             placeholder="your@email.com"
+            className="ym-hide-content"
             {...register('email')}
           ></Input>
           <FieldError errors={[errors.email]} />
@@ -205,6 +222,7 @@ export default function ConsultationForm({ serviceName, compact, services }: For
           <Textarea
             id="request-input"
             placeholder="Расскажите коротко о вашем запросе (цель, проблема, пожелания)..."
+            className="ym-hide-content"
             {...register('request')}
           ></Textarea>
           <FieldError errors={[errors.request]} />

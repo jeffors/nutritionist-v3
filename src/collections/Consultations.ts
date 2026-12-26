@@ -78,5 +78,55 @@ export const Consultations: CollectionConfig = {
       type: 'checkbox',
       defaultValue: false,
     },
+    {
+      name: 'utm',
+      type: 'group',
+      label: 'Источник перехода (UTM)',
+      admin: {
+        description: 'Заполняется автоматически при наличии UTM-меток или внешнего реферера',
+      },
+      fields: [
+        {
+          name: 'utm_source',
+          type: 'text',
+          label: 'Источник (utm_source)',
+        },
+        {
+          name: 'utm_medium',
+          type: 'text',
+          label: 'Канал (utm_medium)',
+        },
+        {
+          name: 'utm_campaign',
+          type: 'text',
+          label: 'Кампания (utm_campaign)',
+        },
+        {
+          name: 'utm_content',
+          type: 'text',
+          label: 'Объявление (utm_content)',
+        },
+        {
+          name: 'utm_term',
+          type: 'text',
+          label: 'Ключевое слово (utm_term)',
+        },
+        {
+          name: 'yclid',
+          type: 'text',
+          label: 'Яндекс Директ (yclid)',
+        },
+        {
+          name: 'landingPage',
+          type: 'text',
+          label: 'Страница входа',
+        },
+        {
+          name: 'referrer',
+          type: 'text',
+          label: 'Реферер',
+        },
+      ],
+    },
   ],
 }
