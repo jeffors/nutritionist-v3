@@ -22,6 +22,17 @@ const baseUrl = process.env.NEXT_PUBLIC_PAYLOAD_URL
 
 const textOnlyTitle = 'Новая заявка на консультацию'
 
+interface ConsultationEmailUtm {
+  utm_source?: string | null
+  utm_medium?: string | null
+  utm_campaign?: string | null
+  utm_content?: string | null
+  utm_term?: string | null
+  yclid?: string | null
+  landingPage?: string | null
+  referrer?: string | null
+}
+
 interface TextOnlyEmailProps {
   url: string
   name: string
@@ -30,7 +41,19 @@ interface TextOnlyEmailProps {
   messenger: string
   service: string
   request: string
+  utm?: ConsultationEmailUtm | null
 }
+
+const UTM_LABELS: Array<[keyof ConsultationEmailUtm, string]> = [
+  ['utm_source', 'utm_source'],
+  ['utm_medium', 'utm_medium'],
+  ['utm_campaign', 'utm_campaign'],
+  ['utm_content', 'utm_content'],
+  ['utm_term', 'utm_term'],
+  ['yclid', 'yclid'],
+  ['landingPage', 'Страница входа'],
+  ['referrer', 'Реферер'],
+]
 
 export const ConsultationEmail = ({
   url,
@@ -40,7 +63,16 @@ export const ConsultationEmail = ({
   messenger,
   service,
   request,
-}: TextOnlyEmailProps) => (
+  utm,
+}: TextOnlyEmailProps) => {
+  const utmEntries = utm
+    ? UTM_LABELS.filter(([key]) => {
+        const value = utm[key]
+        return typeof value === 'string' && value.trim().length > 0
+      }).map(([key, label]) => [label, utm[key] as string] as const)
+    : []
+
+  return (
   <Tailwind config={BoxedTailwindConfig}>
     <Html>
       <Head>
@@ -100,6 +132,22 @@ export const ConsultationEmail = ({
                   <strong>Запрос:</strong> {request}
                 </Text>
 
+                {utmEntries.length > 0 && (
+                  <Section className="mb-6 rounded-2xl bg-bg p-4">
+                    <Text className="font-14 text-fg mt-0 mb-2 text-left font-sans">
+                      <strong>Источник перехода (UTM)</strong>
+                    </Text>
+                    {utmEntries.map(([label, value]) => (
+                      <Text
+                        key={label}
+                        className="font-13 text-fg-2 mt-0 mb-1 max-w-[420px] break-all text-left font-sans"
+                      >
+                        <strong>{label}:</strong> {value}
+                      </Text>
+                    ))}
+                  </Section>
+                )}
+
                 <Button
                   href={url}
                   className="bg-btn font-16 text-fg-inverted inline-block rounded-4xl px-7 py-4 text-center font-sans leading-6"
@@ -113,7 +161,8 @@ export const ConsultationEmail = ({
       </Body>
     </Html>
   </Tailwind>
-)
+  )
+}
 
 ConsultationEmail.PreviewProps = {
   url: 'https://example.com/',

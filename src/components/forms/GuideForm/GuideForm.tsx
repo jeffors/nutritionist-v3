@@ -21,6 +21,8 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { submitConsultation } from './actions'
 import { SmartCaptcha } from '@yandex/smart-captcha'
 import { redirect } from 'next/navigation'
+import { reachGoal } from '@/lib/analytics/metrika'
+import { getStoredUtm } from '@/lib/analytics/utm'
 
 const formSchema = z.object({
   name: z.string().min(2, 'Имя должно содержать не менее 2 символов'),
@@ -76,9 +78,15 @@ export default function GuideForm({ guideName }: FormProps) {
   }, [guideName, setValue])
 
   const onSubmit = async (data: FormData) => {
-    const result = await submitConsultation(data)
+    const utm = getStoredUtm()
+    const result = await submitConsultation(data, utm ?? undefined)
 
     if (result.success) {
+      reachGoal('guide_order_submit', {
+        guide: guideName,
+        ...(utm?.utm_source ? { utm_source: utm.utm_source } : {}),
+        ...(utm?.utm_campaign ? { utm_campaign: utm.utm_campaign } : {}),
+      })
       setSubmitted(true)
       setError(null)
     } else {
@@ -117,7 +125,13 @@ export default function GuideForm({ guideName }: FormProps) {
       <FieldGroup className="grid grid-cols-1 gap-4">
         <Field>
           <FieldLabel htmlFor="input-name">Имя</FieldLabel>
-          <Input id="input-name" type="text" placeholder="Ваше имя" {...register('name')}></Input>
+          <Input
+            id="input-name"
+            type="text"
+            placeholder="Ваше имя"
+            className="ym-hide-content"
+            {...register('name')}
+          ></Input>
           <FieldError errors={[errors.name]} />
         </Field>
         <Field>
@@ -126,6 +140,7 @@ export default function GuideForm({ guideName }: FormProps) {
             id="input-phone"
             type="tel"
             placeholder="+7 (___) ___-__-__"
+            className="ym-hide-content"
             {...register('phone')}
           ></Input>
           <FieldError errors={[errors.phone]} />
@@ -136,6 +151,7 @@ export default function GuideForm({ guideName }: FormProps) {
             id="input-email"
             type="email"
             placeholder="your@email.com"
+            className="ym-hide-content"
             {...register('email')}
           ></Input>
           <FieldError errors={[errors.email]} />
